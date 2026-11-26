@@ -5000,10 +5000,18 @@ class _LyricLine extends StatelessWidget {
             : Colors.white.withOpacity(0.20);
     final weight = isCurrent ? FontWeight.w700 : FontWeight.w500;
 
+    // AnimatedScale grows the line visually beyond its laid-out box (it
+    // scales at paint time, not layout time), which bled the enlarged
+    // current/near line into the rows above/below it. Reserve real extra
+    // vertical space sized for the max scale so growth pushes neighbors
+    // apart instead of overlapping them.
+    final extraVPad = baseSize * 1.35 * (scale - 1) / 2;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOut,
-      padding: EdgeInsets.symmetric(vertical: isCurrent ? 10 : isNear ? 7 : 5),
+      padding: EdgeInsets.symmetric(
+        vertical: (isCurrent ? 10 : isNear ? 7 : 5) + extraVPad,
+      ),
       child: AnimatedScale(
         scale: scale,
         duration: const Duration(milliseconds: 220),
